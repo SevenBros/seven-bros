@@ -31,7 +31,7 @@ type LineEvent = {
 };
 
 function validSignature(body: string, signature: string | null): boolean {
-  const secret = process.env.LINE_CHANNEL_SECRET;
+  const secret = (process.env.LINE_CHANNEL_SECRET || "").trim();
   if (!secret || !signature) return false;
   const expected = crypto.createHmac("sha256", secret).update(body).digest();
   let given: Buffer;
@@ -44,7 +44,7 @@ function validSignature(body: string, signature: string | null): boolean {
 }
 
 async function lineGet(path: string): Promise<any | null> {
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  const token = (process.env.LINE_CHANNEL_ACCESS_TOKEN || "").trim();
   if (!token) return null;
   try {
     const r = await fetch(`https://api.line.me${path}`, {
@@ -57,7 +57,7 @@ async function lineGet(path: string): Promise<any | null> {
 }
 
 async function lineContent(messageId: string): Promise<{ data: Buffer; type: string } | null> {
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN;
+  const token = (process.env.LINE_CHANNEL_ACCESS_TOKEN || "").trim();
   if (!token) return null;
   try {
     const r = await fetch(`https://api-data.line.me/v2/bot/message/${messageId}/content`, {
@@ -179,7 +179,20 @@ async function handle(ev: LineEvent, mailer: nodemailer.Transporter) {
 }
 
 export async function GET() {
-  return Response.json({ ok: true, service: "ABBY LINE webhook" });
+  // 設定の確認用（中身は出さず、入っているかと文字数だけ）
+  const len = (v?: string) => (v ? v.trim().length : 0);
+  const secret = (process.env.LINE_CHANNEL_SECRET || "").trim();
+  return Response.json({
+    ok: true,
+    service: "ABBY LINE webhook",
+    check: {
+      secret: len(process.env.LINE_CHANNEL_SECRET),
+      secretLooksRight: /^[0-9a-f]{32}$/.test(secret),
+      token: len(process.env.LINE_CHANNEL_ACCESS_TOKEN),
+      smtpUser: len(process.env.ZOHO_SMTP_USER),
+      smtpPass: len(process.env.ZOHO_SMTP_PASS),
+    },
+  });
 }
 
 export async function POST(request: Request) {
@@ -199,7 +212,7 @@ export async function POST(request: Request) {
     host: "smtppro.zoho.com",
     port: 465,
     secure: true,
-    auth: { user: process.env.ZOHO_SMTP_USER, pass: process.env.ZOHO_SMTP_PASS },
+    auth: { user: (process.env.ZOHO_SMTP_USER || "").trim(), pass: (process.env.ZOHO_SMTP_PASS || "").trim() },
   });
   for (const ev of events) {
     try {
