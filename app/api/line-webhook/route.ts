@@ -173,7 +173,7 @@ async function handle(ev: LineEvent, mailer: nodemailer.Transporter) {
     from: `"ABBY LINE" <${process.env.ZOHO_SMTP_USER}>`,
     to: MAIL_TO,
     subject: `[LINE] ${chat} / ${sender}: ${short}`,
-    text: `トーク：${chat}\n送信者：${sender}\n日時：${when}\n\n${body}\n`,
+    text: `トーク：${chat}\n送信者：${sender}\n日時：${when}\n\n${body}\n\n――\n返信先ID：${ev.source.groupId || ev.source.roomId || ev.source.userId || "不明"}\n`,
     attachments,
   });
 }

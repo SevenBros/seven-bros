@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "imapflow": "^1.7.8",
+    "mailparser": "^3.15.17",
     "next": "16.2.9",
     "nodemailer": "^6.10.1",
     "react": "19.2.4",
